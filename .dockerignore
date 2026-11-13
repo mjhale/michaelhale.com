@@ -5,3 +5,11 @@ node_modules
 .DS_Store
 npm-debug.log*
 yarn-error.log*
+.pnpm-store
+.env
+.env.*
+.envrc
+.envrc.*
+output
+test-results
+playwright-report

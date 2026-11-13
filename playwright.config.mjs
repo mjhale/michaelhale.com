@@ -14,7 +14,9 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    command: 'pnpm dev',
+    // Use the installed CLI directly; asdf may prepend a Corepack shim in child shells.
+    command:
+      'node scripts/sync-assets.mjs && node node_modules/next/dist/bin/next dev',
     reuseExistingServer: !process.env.CI,
     timeout: 120_000,
     url: baseURL,

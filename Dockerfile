@@ -1,31 +1,30 @@
-FROM --platform=$BUILDPLATFORM node:24-alpine AS build-base
+# syntax=docker/dockerfile:1
+ARG NODE_IMAGE=docker.io/library/node:26.14.0-alpine3.24
+FROM --platform=linux/amd64 ${NODE_IMAGE} AS deps
 WORKDIR /app
-RUN corepack enable
+RUN npm install --global --allow-scripts=pnpm pnpm@12.26.0
 
-FROM build-base AS deps
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --frozen-lockfile
+COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
+RUN pnpm install --frozen-lockfile --registry=https://registry.npmjs.org/
 
-FROM build-base AS builder
-COPY --from=deps /app/node_modules ./node_modules
+FROM deps AS builder
 COPY . .
-RUN pnpm build
+# Reuse the frozen install and fail if it is stale instead of reinstalling.
+RUN pnpm_config_verify_deps_before_run=error pnpm build
 
-FROM --platform=$TARGETPLATFORM node:24-alpine AS runtime-base
-WORKDIR /app
-RUN corepack enable
+FROM deps AS runtime-deps
+# Runtime packages ship prebuilt binaries, so this offline install needs no hooks.
+RUN rm -rf node_modules && \
+  pnpm install --prod --offline --frozen-lockfile --ignore-scripts
 
-FROM runtime-base AS runtime-deps
-COPY package.json pnpm-lock.yaml ./
-RUN pnpm install --prod --frozen-lockfile
-
-FROM runtime-base AS runner
+FROM --platform=linux/amd64 ${NODE_IMAGE} AS runner
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
-COPY --from=builder /app/package.json ./package.json
-COPY --from=builder /app/.next ./.next
-COPY --from=runtime-deps /app/node_modules ./node_modules
-COPY --from=builder /app/public ./public
+COPY --from=builder --chown=node:node /app/package.json /app/next.config.mjs ./
+COPY --from=builder --chown=node:node /app/.next ./.next
+COPY --from=runtime-deps --chown=node:node /app/node_modules ./node_modules
+COPY --from=builder --chown=node:node /app/public ./public
+USER node
 EXPOSE 3000
-CMD ["pnpm", "exec", "next", "start", "-p", "3000"]
+CMD ["./node_modules/.bin/next", "start", "-p", "3000"]

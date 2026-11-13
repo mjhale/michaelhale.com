@@ -8,21 +8,15 @@ const nextConfig = {
   partialPrefetching: true,
   trailingSlash: true,
   turbopack: {
+    // `import.meta.glob(..., { query: '?raw' })` loads these files as strings.
     rules: {
       './content/technologies/*.yml': {
         condition: { query: '?raw' },
-        loaders: ['./scripts/raw-content-loader.cjs'],
-        as: '*.js',
+        type: 'text',
       },
       './content/work/**/*.mdx': {
         condition: { query: '?raw' },
-        loaders: ['./scripts/raw-content-loader.cjs'],
-        as: '*.js',
-      },
-      './public/generated/image-manifest.json': {
-        condition: { query: '?raw' },
-        loaders: ['./scripts/raw-content-loader.cjs'],
-        as: '*.js',
+        type: 'text',
       },
     },
   },

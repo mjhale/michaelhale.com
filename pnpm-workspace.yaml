@@ -1,0 +1,14 @@
+minimumReleaseAge: 1440
+minimumReleaseAgeStrict: true
+
+# Transitive versions with published security advisories. Remove each override
+# once its parent package depends on a fixed release.
+overrides:
+  # GHSA-rj75-hqrm-r3gf and GHSA-w9m9-85wc-3x92, via @tailwindcss/typography.
+  postcss-selector-parser@6.0.10: 6.1.6
+  # GHSA-mh99-v99m-4gvg and GHSA-rgw5-rvv9-x895, via ESLint's minimatch@3.
+  brace-expansion@^1: 1.1.21
+
+allowBuilds:
+  sharp: true
+  unrs-resolver: true

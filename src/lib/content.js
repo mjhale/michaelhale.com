@@ -2,18 +2,31 @@ import { load as loadYaml } from 'js-yaml';
 import { z } from 'zod';
 import { parseFrontmatter } from '@/src/lib/frontmatter.mjs';
 
-const technologySources = import.meta.glob('content/technologies/*.yml', {
-  base: '../../',
-  eager: true,
-  import: 'default',
-  query: '?raw',
-});
-const workSources = import.meta.glob('content/work/**/*.mdx', {
-  base: '../../',
-  eager: true,
-  import: 'default',
-  query: '?raw',
-});
+// Next.js 16.4 leaves eager glob values undefined when `import: 'default'` is
+// set, so read each raw module's default export explicitly.
+function defaultExports(modules) {
+  return Object.fromEntries(
+    Object.entries(modules).map(([sourcePath, module]) => [
+      sourcePath,
+      module.default,
+    ])
+  );
+}
+
+const technologySources = defaultExports(
+  import.meta.glob('content/technologies/*.yml', {
+    base: '../../',
+    eager: true,
+    query: '?raw',
+  })
+);
+const workSources = defaultExports(
+  import.meta.glob('content/work/**/*.mdx', {
+    base: '../../',
+    eager: true,
+    query: '?raw',
+  })
+);
 
 const frontmatterSchema = z.object({
   coverImage: z.string().min(1),
