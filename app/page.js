@@ -2,6 +2,7 @@ import Image from 'next/image';
 import AppLink from '@/src/components/app-link';
 import ProjectCard from '@/src/components/project-card';
 import { getRecentWorkProjects } from '@/src/lib/content';
+import { getOptimizerSource } from '@/src/lib/image-manifest';
 
 export default function HomePage() {
   const recentWork = getRecentWorkProjects();
@@ -22,8 +23,9 @@ export default function HomePage() {
             alt="The skyline of Charlotte, NC on a sunny day."
             className="object-cover"
             fill
+            preload
             sizes="(max-width: 879px) calc(100vw - 40px), 360px"
-            src="/images/charlotte-skyline.jpg"
+            src={getOptimizerSource('/images/charlotte-skyline.jpg')}
           />
         </div>
 
@@ -54,12 +56,9 @@ export default function HomePage() {
           </span>
         </h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {recentWork.map((project, index) => (
-            <ProjectCard
-              key={project.id}
-              preload={index === 0}
-              project={project}
-            />
+          {recentWork.map(project => (
+            // All three cards sit in the first viewport on wide screens.
+            <ProjectCard eager key={project.id} project={project} />
           ))}
         </div>
       </section>

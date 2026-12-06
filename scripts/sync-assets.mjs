@@ -331,15 +331,19 @@ function readWorkEntry(mdxFilePath) {
   return {
     mdxFilePath,
     routePath,
+    source,
     sourceDir,
     outputDir: path.join(publicDir, routePath.replace(/^\//, ''))
   };
 }
 
-function getWorkAssetFileNames(sourceDir) {
+// Only assets the entry mentions (cover image or body) are published, so
+// unused files kept beside the content do not ship.
+function getWorkAssetFileNames(sourceDir, source) {
   return fs
     .readdirSync(sourceDir)
     .filter(fileName => !fileName.endsWith('.mdx') && !fileName.startsWith('.'))
+    .filter(fileName => source.includes(fileName))
     .sort();
 }
 
@@ -366,6 +370,21 @@ function sizeForWidth(originalWidth, originalHeight, width) {
   };
 }
 
+// Sources no wider than the largest responsive width also get a variant at
+// their own width, so high-density screens are not limited to the next size
+// down. Near-duplicates of the previous width are skipped.
+function getVariantWidths(originalWidth) {
+  const widths = RESPONSIVE_WIDTHS.filter(width => width < originalWidth);
+  const largestWidth = widths.at(-1);
+  const maxWidth = RESPONSIVE_WIDTHS.at(-1);
+
+  if (largestWidth && originalWidth <= maxWidth && originalWidth >= largestWidth * 1.2) {
+    widths.push(originalWidth);
+  }
+
+  return widths;
+}
+
 function getResponsiveVariantPlan(routePath, fileName, originalSize, canGenerateVariants) {
   const extension = path.extname(fileName).toLowerCase();
 
@@ -377,7 +396,7 @@ function getResponsiveVariantPlan(routePath, fileName, originalSize, canGenerate
   }
 
   const baseName = path.basename(fileName, extension);
-  const widths = RESPONSIVE_WIDTHS.filter(width => width < originalSize.width);
+  const widths = getVariantWidths(originalSize.width);
   const variants = {
     webp: [],
     fallback: []
@@ -416,7 +435,7 @@ async function generateResponsiveVariants(sourcePath, outputDir, routePath, file
   }
 
   const baseName = path.basename(fileName, extension);
-  const widths = RESPONSIVE_WIDTHS.filter(width => width < originalSize.width);
+  const widths = getVariantWidths(originalSize.width);
 
   if (widths.length > 0) {
     logStep(`Generating ${widths.length} responsive variant(s) for ${normalizePublicPath(path.join(routePath, fileName))}`);
@@ -516,7 +535,7 @@ function syncTechnologyAssets() {
   return files.length;
 }
 
-function syncImageAssets() {
+async function syncImageAssets() {
   const outDir = path.join(publicDir, 'images');
   ensureDir(outDir);
 
@@ -526,9 +545,23 @@ function syncImageAssets() {
     .sort();
 
   for (const fileName of files) {
+    const sourceFilePath = path.join(assetsImageDir, fileName);
     const outputFilePath = path.join(outDir, fileName);
-    copyPublicFile(path.join(assetsImageDir, fileName), outputFilePath);
+    copyPublicFile(sourceFilePath, outputFilePath);
     markExpectedPublicFile(outputFilePath);
+
+    const imageEntry = await registerImageMetadata(
+      normalizePublicPath(path.join('/images', fileName)),
+      sourceFilePath,
+      outDir,
+      '/images',
+      fileName
+    );
+
+    if (imageEntry) {
+      const [publicPath, manifestEntry] = imageEntry;
+      imageManifest[publicPath] = manifestEntry;
+    }
   }
 
   return files.length;
@@ -563,7 +596,7 @@ async function syncWorkAssets() {
     ensureDir(workEntry.outputDir);
     logStep(`Syncing work assets (${index + 1}/${mdxFiles.length}): ${workEntry.routePath}`);
 
-    for (const assetFileName of getWorkAssetFileNames(workEntry.sourceDir)) {
+    for (const assetFileName of getWorkAssetFileNames(workEntry.sourceDir, workEntry.source)) {
       assetTasks.push({
         workEntry,
         assetFileName
@@ -608,7 +641,7 @@ async function syncAssets() {
   logStep(`Copied ${technologyCount} technology icon(s)`);
 
   logStep('Syncing shared image assets');
-  const sharedImageCount = syncImageAssets();
+  const sharedImageCount = await syncImageAssets();
   logStep(`Copied ${sharedImageCount} shared image asset(s)`);
 
   logStep('Syncing work entry assets');

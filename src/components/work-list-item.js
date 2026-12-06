@@ -1,7 +1,7 @@
 import Image from 'next/image';
 import AppLink from '@/src/components/app-link';
 
-export default function WorkListItem({ preload = false, project }) {
+export default function WorkListItem({ eager = false, project }) {
   return (
     <AppLink
       className="block bg-brand-fog text-brand-ink no-underline transition hover:bg-white"
@@ -12,9 +12,9 @@ export default function WorkListItem({ preload = false, project }) {
           alt={project.title}
           className="object-cover"
           fill
-          preload={preload}
+          loading={eager ? 'eager' : 'lazy'}
           sizes="(max-width: 669px) calc(100vw - 40px), (max-width: 1039px) calc((100vw - 56px) / 2), 492px"
-          src={project.coverImageUrl}
+          src={project.coverImageSrc}
         />
         <div
           className="absolute inset-0 opacity-70"

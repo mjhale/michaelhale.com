@@ -1,6 +1,7 @@
 import { load as loadYaml } from 'js-yaml';
 import { z } from 'zod';
 import { parseFrontmatter } from '@/src/lib/frontmatter.mjs';
+import { getOptimizerSource } from '@/src/lib/image-manifest';
 
 // Next.js 16.4 leaves eager glob values undefined when `import: 'default'` is
 // set, so read each raw module's default export explicitly.
@@ -118,6 +119,8 @@ function parseWorkFile(sourcePath, source) {
     return technology;
   });
 
+  const coverImageUrl = `${routePath}${normalizeAssetPath(frontmatter.coverImage)}`;
+
   const project = {
     id: sourcePathSegment(sourcePath, 2),
     title: frontmatter.title,
@@ -127,7 +130,8 @@ function parseWorkFile(sourcePath, source) {
     routePath,
     normalizedPath,
     slugSegments,
-    coverImageUrl: `${routePath}${normalizeAssetPath(frontmatter.coverImage)}`,
+    coverImageUrl,
+    coverImageSrc: getOptimizerSource(coverImageUrl),
     style: frontmatter.style,
     technologies,
     body: content,

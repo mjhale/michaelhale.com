@@ -2,7 +2,7 @@ import Image from 'next/image';
 import AppLink from '@/src/components/app-link';
 import TechnologyIconList from '@/src/components/technology-icon-list';
 
-export default function ProjectCard({ preload = false, project }) {
+export default function ProjectCard({ eager = false, project }) {
   return (
     <AppLink
       className="group block h-full overflow-hidden rounded-md"
@@ -13,9 +13,9 @@ export default function ProjectCard({ preload = false, project }) {
           alt={project.title}
           className="object-cover"
           fill
-          preload={preload}
+          loading={eager ? 'eager' : 'lazy'}
           sizes="(max-width: 669px) calc(100vw - 40px), (max-width: 1039px) calc((100vw - 56px) / 2), 323px"
-          src={project.coverImageUrl}
+          src={project.coverImageSrc}
         />
         <div className="absolute inset-0 bg-gradient-to-br from-brand-plum-dark/80 via-brand-lilac/85 to-brand-lilac/95 opacity-110 transition group-hover:opacity-75" />
         <div className="relative z-10 flex h-full min-h-[275px] flex-col justify-between p-6">

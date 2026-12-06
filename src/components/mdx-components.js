@@ -59,9 +59,17 @@ function normalizePathValue(value) {
   return value.trim().replace(/^['"]+|['"]+$/g, '');
 }
 
+// Matches the screenshot frame: page gutters plus the frame's margin and
+// padding at each breakpoint.
+const imageSizes =
+  '(max-width: 879px) calc(100vw - 72px), (max-width: 1039px) calc(100vw - 168px), 872px';
+
 function createMdxImageComponent(defaults) {
   const routePath = normalizePathValue(defaults.routePath || '/');
   const imageManifest = defaults.imageManifest || {};
+  // Components are created per page render, so this counts images in
+  // document order. The first one is usually in the first viewport.
+  let renderedImageCount = 0;
 
   function resolveSource(inputSource) {
     const normalizedSrc = normalizePathValue(inputSource);
@@ -86,6 +94,8 @@ function createMdxImageComponent(defaults) {
   return function MdxImage(props) {
     const { alt = '', src = '', title } = props;
     const resolvedSrc = resolveSource(src);
+    const isFirstImage = renderedImageCount === 0;
+    renderedImageCount += 1;
     const entry = imageManifest[resolvedSrc];
     const dimensions =
       entry &&
@@ -115,7 +125,7 @@ function createMdxImageComponent(defaults) {
           src={resolvedSrc}
           alt={alt}
           className="w-full border border-brand-ink"
-          loading="lazy"
+          loading={isFirstImage ? 'eager' : 'lazy'}
         />
       );
     }
@@ -124,7 +134,7 @@ function createMdxImageComponent(defaults) {
       <picture>
         {webpVariants.length ? (
           <source
-            sizes="(max-width: 1040px) 100vw, 1040px"
+            sizes={imageSizes}
             srcSet={toSrcSet(webpVariants)}
             type="image/webp"
           />
@@ -132,9 +142,10 @@ function createMdxImageComponent(defaults) {
         <img
           alt={alt}
           className="h-auto w-full border border-brand-ink"
+          fetchPriority={isFirstImage ? 'high' : undefined}
           height={dimensions.height}
-          loading="lazy"
-          sizes="(max-width: 1040px) 100vw, 1040px"
+          loading={isFirstImage ? 'eager' : 'lazy'}
+          sizes={imageSizes}
           src={fallbackSrc}
           srcSet={fallbackSrcSet}
           title={title}
