@@ -34,7 +34,9 @@ App runs at [http://localhost:3000](http://localhost:3000).
 - `pnpm build`: Sync assets, build production app with Turbopack
 - `pnpm start`: Serve an existing production build
 - `pnpm test:e2e`: Run the Playwright instant-navigation and responsive-image
-  suite
+  suite against a dev server on port 3100 (override with `E2E_PORT`)
+- `pnpm test:e2e:production`: Run the same suite against an existing
+  `pnpm build`
 - `pnpm lint`: Run ESLint
 
 ## Content model
@@ -54,7 +56,8 @@ application build and container image.
 
 Copy `.env.example` values into your deployment environment:
 
-- `SITE_URL`
+- `SITE_URL`: the canonical origin, `https://www.michaelhale.com`. It is read
+  at build time for the sitemap, canonical links, and Open Graph tags.
 
 ## Deployment
 

@@ -2,6 +2,7 @@ name: Validate application
 
 on:
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -41,3 +42,6 @@ jobs:
 
       - name: Test browser flows
         run: pnpm test:e2e
+
+      - name: Test browser flows against the production build
+        run: pnpm test:e2e:production

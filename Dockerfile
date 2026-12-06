@@ -10,7 +10,8 @@ RUN pnpm install --frozen-lockfile --registry=https://registry.npmjs.org/
 FROM deps AS builder
 COPY . .
 # Reuse the frozen install and fail if it is stale instead of reinstalling.
-RUN pnpm_config_verify_deps_before_run=error pnpm build
+# The build cache is only useful to later builds, so keep it out of the image.
+RUN pnpm_config_verify_deps_before_run=error pnpm build && rm -rf .next/cache
 
 FROM deps AS runtime-deps
 # Runtime packages ship prebuilt binaries, so this offline install needs no hooks.

@@ -19,8 +19,12 @@ env:
   IMAGE_NAME: mjhale/michaelhale.com
 
 jobs:
+  validate:
+    uses: ./.github/workflows/validate.yml
+
   publish:
     if: github.ref == 'refs/heads/main'
+    needs: validate
     runs-on: ubuntu-latest
 
     steps:

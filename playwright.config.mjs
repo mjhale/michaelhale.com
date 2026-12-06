@@ -1,6 +1,13 @@
 import { defineConfig } from '@playwright/test';
 
-const baseURL = 'http://localhost:3000';
+// A dedicated port keeps the suite from attaching to another project's dev
+// server on the default 3000.
+const port = Number(process.env.E2E_PORT || 3100);
+const baseURL = `http://localhost:${port}`;
+// `E2E_TARGET=production` serves an existing `pnpm build` instead of dev.
+const production = process.env.E2E_TARGET === 'production';
+// Use the installed CLI directly; asdf may prepend a Corepack shim in child shells.
+const next = 'node node_modules/next/dist/bin/next';
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -14,10 +21,10 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   webServer: {
-    // Use the installed CLI directly; asdf may prepend a Corepack shim in child shells.
-    command:
-      'node scripts/sync-assets.mjs && node node_modules/next/dist/bin/next dev',
-    reuseExistingServer: !process.env.CI,
+    command: production
+      ? `${next} start -p ${port}`
+      : `node scripts/sync-assets.mjs && ${next} dev -p ${port}`,
+    reuseExistingServer: !production && !process.env.CI,
     timeout: 120_000,
     url: baseURL,
   },

@@ -32,6 +32,11 @@ test('navigates instantly from Home to Work', async ({ page }) => {
 test('shows a project shell instantly before detail content streams in', async ({
   page,
 }) => {
+  test.skip(
+    process.env.E2E_TARGET === 'production',
+    'Project pages are prerendered in production, so no loading shell is shown.'
+  );
+
   await page.goto('/work/');
   const projectLink = page.locator('a[href="/work/wright-weather/"]');
 
@@ -69,7 +74,8 @@ test('restores the default theme after leaving a project', async ({ page }) => {
   const readTheme = () =>
     page.evaluate(() => ({
       body: getComputedStyle(document.body).backgroundColor,
-      header: getComputedStyle(document.querySelector('header')).backgroundColor,
+      header: getComputedStyle(document.querySelector('header'))
+        .backgroundColor,
     }));
 
   await page.goto('/work/');
@@ -91,7 +97,8 @@ test('restores the default theme after leaving a project', async ({ page }) => {
 test('preserves the not-found page for an unknown project', async ({
   page,
 }) => {
-  await page.goto('/work/unknown-project/');
+  const response = await page.goto('/work/unknown-project/');
+  expect(response.status()).toBe(404);
   await expect(
     page.getByRole('heading', { name: '404 Not Found', exact: true })
   ).toBeVisible();
