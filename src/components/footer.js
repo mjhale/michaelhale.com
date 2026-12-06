@@ -3,7 +3,8 @@ import { cacheLife } from 'next/cache';
 
 async function getCurrentYear() {
   'use cache';
-  cacheLife('max');
+  // Refresh daily so the year rolls over without a deploy.
+  cacheLife('days');
 
   return new Date().getFullYear();
 }
