@@ -3,6 +3,7 @@ import { Abril_Fatface, Inter, Playfair_Display } from 'next/font/google';
 import Header from '@/src/components/header';
 import Footer from '@/src/components/footer';
 import SkipLink from '@/src/components/skip-link';
+import { pageMetadata } from '@/src/lib/metadata';
 import { site } from '@/src/lib/site';
 
 const inter = Inter({
@@ -34,7 +35,7 @@ export const metadata = {
     default: site.title,
     template: `%s | ${site.title}`,
   },
-  description: site.description,
+  ...pageMetadata(),
   icons: {
     icon: '/images/portfolio-icon.png',
   },

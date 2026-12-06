@@ -4,6 +4,7 @@ import TechnologyIconList from '@/src/components/technology-icon-list';
 import { getAllWorkParams, getWorkProjectBySlug } from '@/src/lib/content';
 import { getImageManifest } from '@/src/lib/image-manifest';
 import { getMdxComponents } from '@/src/components/mdx-components';
+import { pageMetadata } from '@/src/lib/metadata';
 
 export function generateStaticParams() {
   return getAllWorkParams();
@@ -19,10 +20,11 @@ export async function generateMetadata({ params }) {
     };
   }
 
-  return {
+  return pageMetadata({
     title: project.title,
     description: project.summary,
-  };
+    image: project.coverImageUrl,
+  });
 }
 
 export default async function WorkDetailPage({ params }) {

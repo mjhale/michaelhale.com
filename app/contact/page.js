@@ -1,10 +1,11 @@
 import AppLink from '@/src/components/app-link';
+import { pageMetadata } from '@/src/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'Contact',
   description:
     'Contact Michael with consulting opportunities and recruiting inquiries at any time.',
-};
+});
 
 export default function ContactPage() {
   return (

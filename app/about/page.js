@@ -1,14 +1,16 @@
 import AppLink from '@/src/components/app-link';
+import { pageMetadata } from '@/src/lib/metadata';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'About',
   description:
-    'Michael Hale is frontend developer and designer in Charlotte, NC. He works with React, Phoenix, and Rails.',
-};
+    'Michael Hale is a frontend developer and designer in Charlotte, NC. He works with React, Phoenix, and Rails.',
+});
 
 export default function AboutPage() {
   return (
     <div className="max-w-3xl space-y-4">
+      <h1 className="text-3xl font-bold">About</h1>
       <p>
         Michael has worked as a software consultant for more than ten years. He
         attended the University of North Carolina at Asheville where he studied
